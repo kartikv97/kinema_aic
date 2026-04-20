@@ -1,0 +1,20 @@
+FROM nvcr.io/nvidia/isaac-sim:4.0.0
+
+# Install core prerequisites
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    git \
+    nano \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Pixi (Intrinsic's required package manager for Robostack)
+ENV PIXI_DIR=/root/.pixi
+ENV PATH=${PIXI_DIR}/bin:${PATH}
+RUN curl -fsSL https://pixi.sh/install.sh | bash
+
+# Set up the workspace directory to match the volume mount
+WORKDIR /workspace
+
+# Keep the container alive for interactive development
+CMD ["/bin/bash"]

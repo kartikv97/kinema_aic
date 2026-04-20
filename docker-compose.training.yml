@@ -1,0 +1,30 @@
+services:
+  kinema_training:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: kinema_isaac_sim
+    # Host networking ensures our ROS 2 nodes instantly see the Intrinsic evaluation nodes
+    network_mode: host 
+    ipc: host 
+    environment:
+      - ACCEPT_EULA=Y
+      - OMNI_KIT_ALLOW_ROOT=1
+      - DISPLAY=${DISPLAY}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - QT_X11_NO_MITSHM=1 # Prevents shared memory GUI tearing in Docker
+    volumes:
+      # Maps your local cloned repo directly into the container
+      - ./:/workspace
+      # Mounts the X11 socket so Isaac Sim renders on your physical monitor
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw 
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, compute, video, utility]
+    stdin_open: true # Equivalent to docker run -i
+    tty: true        # Equivalent to docker run -t
